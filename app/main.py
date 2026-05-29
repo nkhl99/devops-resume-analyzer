@@ -1,6 +1,9 @@
 from fastapi import FastAPI, UploadFile, File
 import os
 
+from app.services.parser import extract_text_from_pdf
+from app.services.analyzer import analyze_resume
+
 app = FastAPI()
 
 UPLOAD_DIR = "uploads"
@@ -22,7 +25,11 @@ async def upload_resume(file: UploadFile = File(...)):
         content = await file.read()
         f.write(content)
 
+    extracted_text = extract_text_from_pdf(file_path)
+
+    analysis = analyze_resume(extracted_text)
+
     return {
-        "message": "Resume uploaded successfully",
-        "filename": file.filename
+        "filename": file.filename,
+        "analysis": analysis
     }
