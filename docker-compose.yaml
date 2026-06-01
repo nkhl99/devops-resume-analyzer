@@ -13,6 +13,7 @@ services:
       - REDIS_URL=redis://redis:6379/0
       - S3_ENDPOINT=http://floci:4566
       - BUCKET_NAME=resume-analyzer
+      - OPENAI_API_KEY=${OPENAI_API_KEY}
 
     volumes:
       - uploads-data:/app/uploads
@@ -33,6 +34,7 @@ services:
       - REDIS_URL=redis://redis:6379/0
       - S3_ENDPOINT=http://floci:4566
       - BUCKET_NAME=resume-analyzer
+      - OPENAI_API_KEY=${OPENAI_API_KEY}
 
     volumes:
       - uploads-data:/app/uploads

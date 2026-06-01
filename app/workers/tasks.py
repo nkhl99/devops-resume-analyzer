@@ -6,7 +6,7 @@ from app.services.parser import extract_text_from_pdf
 from app.services.analyzer import analyze_resume
 
 from app.services.storage import download_file
-
+from app.services.ai_analyzer import analyze_resume_with_ai
 
 @celery.task
 def process_resume(object_key: str):
@@ -31,7 +31,7 @@ def process_resume(object_key: str):
 
     print("PDF parsed successfully")
 
-    analysis = analyze_resume(
+    analysis = analyze_resume_with_ai(
         extracted_text
     )
 
