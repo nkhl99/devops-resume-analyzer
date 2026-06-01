@@ -1,12 +1,27 @@
 from fastapi import FastAPI, UploadFile, File
+from contextlib import asynccontextmanager
 import os
 
 from app.workers.tasks import process_resume
 from app.workers.celery_app import celery
 
 from app.services.storage import upload_file
+from app.services.storage import create_bucket_if_not_exists
 
-app = FastAPI()
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+
+    create_bucket_if_not_exists()
+
+    yield
+
+    print("Application shutting down")
+
+
+app = FastAPI(
+    lifespan=lifespan
+)
 
 UPLOAD_DIR = "uploads"
 
@@ -46,8 +61,41 @@ def get_analysis(task_id: str):
 
     task_result = celery.AsyncResult(task_id)
 
+    if task_result.state == "PENDING":
+
+        return {
+            "status": "PENDING"
+        }
+
+    if task_result.state == "SUCCESS":
+
+        return {
+            "status": "SUCCESS",
+            "result": task_result.result
+        }
+
+    if task_result.state == "FAILURE":
+
+        return {
+            "status": "FAILURE",
+            "error": str(task_result.result)
+        }
+
     return {
-        "task_id": task_id,
-        "status": task_result.status,
-        "result": task_result.result
+        "status": task_result.state
+    }
+
+@app.get("/health")
+def health():
+
+    return {
+        "status": "healthy"
+    }
+
+@app.get("/version")
+def version():
+
+    return {
+        "app": "resume-analyzer",
+        "version": "1.0.0"
     }

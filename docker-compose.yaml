@@ -1,0 +1,66 @@
+version: "3.9"
+
+services:
+
+  app:
+    build: .
+    container_name: resume-api
+
+    ports:
+      - "8000:8000"
+
+    environment:
+      - REDIS_URL=redis://redis:6379/0
+      - S3_ENDPOINT=http://floci:4566
+      - BUCKET_NAME=resume-analyzer
+
+    volumes:
+      - uploads-data:/app/uploads
+
+    depends_on:
+      redis:
+        condition: service_healthy
+      floci:
+        condition: service_started
+
+  worker:
+    build: .
+    container_name: resume-worker
+
+    command: celery -A app.workers.tasks worker --pool=solo --loglevel=info
+
+    environment:
+      - REDIS_URL=redis://redis:6379/0
+      - S3_ENDPOINT=http://floci:4566
+      - BUCKET_NAME=resume-analyzer
+
+    volumes:
+      - uploads-data:/app/uploads
+
+    depends_on:
+      redis:
+        condition: service_healthy
+      floci:
+        condition: service_started
+
+  redis:
+    image: redis
+
+    volumes:
+      - redis-data:/data
+
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  floci:
+    image: floci/floci
+
+    ports:
+      - "4566:4566"
+
+volumes:
+  redis-data:
+  uploads-data:
