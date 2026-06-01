@@ -4,6 +4,8 @@ import os
 from app.workers.tasks import process_resume
 from app.workers.celery_app import celery
 
+from app.services.storage import upload_file
+
 app = FastAPI()
 
 UPLOAD_DIR = "uploads"
@@ -25,7 +27,14 @@ async def upload_resume(file: UploadFile = File(...)):
         content = await file.read()
         f.write(content)
 
-    task = process_resume.delay(file_path)
+    object_key = upload_file(
+        file_path,
+        file.filename
+    )
+
+    task = process_resume.delay(
+        object_key
+    )
 
     return {
         "message": "Resume uploaded successfully",
