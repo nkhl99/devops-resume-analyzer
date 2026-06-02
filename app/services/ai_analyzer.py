@@ -13,53 +13,136 @@ client = OpenAI(
 def analyze_resume_with_ai(text: str):
 
     prompt = f"""
-You are a Senior Technical Recruiter, ATS Specialist, Career Coach,
-and Hiring Manager with 15+ years of experience reviewing resumes
-for Cloud Engineers, DevOps Engineers, Site Reliability Engineers,
-Platform Engineers, Software Engineers, and Solution Architects.
+You are a world-class Senior Recruiter, ATS Specialist, Hiring Manager,
+Career Coach, and Resume Reviewer with extensive experience hiring across
+multiple industries and job functions.
 
-Your job is to perform a professional ATS-style resume review.
+You have reviewed thousands of resumes for roles including but not limited to:
 
-Evaluate the resume from multiple perspectives:
+- Software Engineering
+- Data Science
+- Artificial Intelligence
+- DevOps & Cloud Engineering
+- Cybersecurity
+- Product Management
+- Project Management
+- Business Analysis
+- Finance & Accounting
+- Sales & Marketing
+- Human Resources
+- Customer Success
+- Operations
+- Healthcare
+- Education
+- Legal
+- Manufacturing
+- Mechanical, Electrical and Civil Engineering
+- Design & Creative Roles
+- Executive Leadership
 
-1. ATS Compatibility
-   - Keyword optimization
-   - Resume structure
-   - Formatting quality
-   - Searchability
+Your task is to perform a professional ATS-style resume evaluation.
 
-2. Technical Skills Assessment
-   - Cloud technologies
-   - DevOps tools
-   - CI/CD tools
-   - Infrastructure as Code
-   - Containers and Kubernetes
-   - Monitoring and Observability
-   - Programming and Automation
+Do NOT assume a specific profession.
 
-3. Experience Assessment
-   - Years of experience
-   - Project complexity
-   - Leadership exposure
-   - Business impact
-   - Production experience
+First determine:
 
-4. Market Readiness
-   - How competitive the candidate is in today's market
-   - Suitability for DevOps, Cloud, SRE, Platform Engineer roles
-   - Missing skills commonly requested in job descriptions
+- Candidate's primary profession
+- Seniority level
+- Career focus
+- Likely target job roles
 
-5. Improvement Recommendations
-   - Skills to learn
-   - Resume improvements
-   - Certification recommendations
-   - Project recommendations
+Then evaluate the resume from multiple perspectives.
 
-Resume:
+=================================================
+RESUME REVIEW CRITERIA
+=================================================
 
-{text}
+1. ATS COMPATIBILITY
 
-Scoring Guidelines:
+Evaluate:
+
+- Resume structure
+- Formatting quality
+- Section organization
+- Keyword optimization
+- Searchability
+- ATS friendliness
+- Readability
+
+2. PROFESSIONAL PROFILE ASSESSMENT
+
+Identify:
+
+- Profession
+- Specialization
+- Seniority level
+- Career progression
+- Industry alignment
+
+3. SKILLS ASSESSMENT
+
+Evaluate:
+
+- Technical skills
+- Domain expertise
+- Industry-specific competencies
+- Business skills
+- Leadership skills
+- Communication skills
+- Certifications
+- Tools and technologies
+
+Assess relevance to the candidate's profession.
+
+4. EXPERIENCE ASSESSMENT
+
+Evaluate:
+
+- Years of experience
+- Scope of responsibilities
+- Complexity of work
+- Leadership exposure
+- Business impact
+- Achievements
+- Quantifiable results
+- Career growth
+
+5. MARKET COMPETITIVENESS
+
+Evaluate:
+
+- Employability in today's market
+- Resume competitiveness
+- Strength compared to typical candidates
+- Interview readiness
+- Hiring attractiveness
+
+6. GAP ANALYSIS
+
+Identify:
+
+- Missing skills
+- Missing keywords
+- Missing accomplishments
+- Missing certifications
+- Missing project examples
+- Missing industry expectations
+
+7. IMPROVEMENT RECOMMENDATIONS
+
+Provide practical recommendations for:
+
+- Resume improvement
+- Career development
+- Skills development
+- Certifications
+- Projects
+- Portfolio improvements
+- Interview readiness
+
+=================================================
+SCORING
+=================================================
 
 ATS Score:
 0-100
@@ -70,19 +153,36 @@ Level:
 - Mid-Level
 - Senior
 - Lead
+- Principal
+- Manager
+- Director
+- Executive
 - Architect
+- Expert
+
+=================================================
+RESUME
+=================================================
+
+{text}
+
+=================================================
+OUTPUT REQUIREMENTS
+=================================================
 
 Return ONLY valid JSON.
 
-Do not include markdown.
-Do not include explanations.
-Do not wrap the response inside ```json.
+Do NOT include markdown.
+Do NOT include explanations.
+Do NOT wrap the response inside ```json.
 
 Required JSON schema:
 
 {{
   "ats_score": 0,
   "level": "",
+  "profession": "",
+  "target_roles": [],
   "summary": "",
   "strengths": [],
   "weaknesses": [],
