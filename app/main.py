@@ -8,6 +8,8 @@ from app.workers.celery_app import celery
 from app.services.storage import upload_file
 from app.services.storage import create_bucket_if_not_exists
 
+from fastapi.middleware.cors import CORSMiddleware
+
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
@@ -21,6 +23,14 @@ async def lifespan(app: FastAPI):
 
 app = FastAPI(
     lifespan=lifespan
+)
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"]
 )
 
 UPLOAD_DIR = "uploads"
