@@ -1,6 +1,7 @@
 import { useState } from "react";
 import axios from "axios";
 import "./App.css";
+const API_URL = import.meta.env.VITE_API_URL;
 
 function App() {
   const [file, setFile] = useState(null);
@@ -17,7 +18,7 @@ function App() {
 
     try {
       const uploadResponse = await axios.post(
-        "http://localhost:8000/upload-resume",
+        `${API_URL}/upload-resume`,
         formData
       );
 
@@ -32,7 +33,7 @@ function App() {
       );
 
       const analysisResponse = await axios.get(
-        `http://localhost:8000/analysis/${taskId}`
+        `${API_URL}/analysis/${taskId}`
       );
 
       console.log(

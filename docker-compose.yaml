@@ -62,6 +62,22 @@ services:
 
     ports:
       - "4566:4566"
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+
+    container_name: resume-frontend
+
+    ports:
+      - "5173:5173"
+
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
+
+    depends_on:
+      - app
 
 volumes:
   redis-data:
