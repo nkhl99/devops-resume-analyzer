@@ -21,8 +21,9 @@ ROADMAPS = {
     "Kubernetes": "Practice Kubernetes deployments and services",
     "Prometheus": "Learn monitoring and observability",
     "Helm": "Understand Helm chart packaging",
-    "ArgoCD": "Learn GitOps deployment strategies"
+    "ArgoCD": "Learn GitOps deployment strategies",
 }
+
 
 def analyze_resume(resume_text: str):
 

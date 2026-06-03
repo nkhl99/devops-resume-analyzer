@@ -5,8 +5,7 @@ import json
 from openai import OpenAI
 
 client = OpenAI(
-    api_key=os.getenv("OPENAI_API_KEY"),
-    base_url="https://openrouter.ai/api/v1"
+    api_key=os.getenv("OPENAI_API_KEY"), base_url="https://openrouter.ai/api/v1"
 )
 
 
@@ -193,12 +192,7 @@ Required JSON schema:
 
     response = client.chat.completions.create(
         model="meta-llama/llama-3.3-70b-instruct",
-        messages=[
-            {
-                "role": "user",
-                "content": prompt
-            }
-        ]
+        messages=[{"role": "user", "content": prompt}],
     )
 
     content = response.choices[0].message.content
@@ -208,11 +202,7 @@ Required JSON schema:
     print("=================================")
 
     try:
-        match = re.search(
-            r"\{.*\}",
-            content,
-            re.DOTALL
-        )
+        match = re.search(r"\{.*\}", content, re.DOTALL)
 
         if not match:
             raise Exception("No JSON found")
@@ -228,7 +218,5 @@ Required JSON schema:
             "strengths": [],
             "weaknesses": [],
             "missing_skills": [],
-            "recommendations": [
-                f"Parsing error: {str(e)}"
-            ]
+            "recommendations": [f"Parsing error: {str(e)}"],
         }

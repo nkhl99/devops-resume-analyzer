@@ -21,16 +21,14 @@ async def lifespan(app: FastAPI):
     print("Application shutting down")
 
 
-app = FastAPI(
-    lifespan=lifespan
-)
+app = FastAPI(lifespan=lifespan)
 
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],
     allow_credentials=True,
     allow_methods=["*"],
-    allow_headers=["*"]
+    allow_headers=["*"],
 )
 
 UPLOAD_DIR = "uploads"
@@ -52,19 +50,12 @@ async def upload_resume(file: UploadFile = File(...)):
         content = await file.read()
         f.write(content)
 
-    object_key = upload_file(
-        file_path,
-        file.filename
-    )
+    object_key = upload_file(file_path, file.filename)
 
-    task = process_resume.delay(
-        object_key
-    )
+    task = process_resume.delay(object_key)
 
-    return {
-        "message": "Resume uploaded successfully",
-        "task_id": task.id
-    }
+    return {"message": "Resume uploaded successfully", "task_id": task.id}
+
 
 @app.get("/analysis/{task_id}")
 def get_analysis(task_id: str):
@@ -73,39 +64,26 @@ def get_analysis(task_id: str):
 
     if task_result.state == "PENDING":
 
-        return {
-            "status": "PENDING"
-        }
+        return {"status": "PENDING"}
 
     if task_result.state == "SUCCESS":
 
-        return {
-            "status": "SUCCESS",
-            "result": task_result.result
-        }
+        return {"status": "SUCCESS", "result": task_result.result}
 
     if task_result.state == "FAILURE":
 
-        return {
-            "status": "FAILURE",
-            "error": str(task_result.result)
-        }
+        return {"status": "FAILURE", "error": str(task_result.result)}
 
-    return {
-        "status": task_result.state
-    }
+    return {"status": task_result.state}
+
 
 @app.get("/health")
 def health():
 
-    return {
-        "status": "healthy"
-    }
+    return {"status": "healthy"}
+
 
 @app.get("/version")
 def version():
 
-    return {
-        "app": "resume-analyzer",
-        "version": "1.0.0"
-    }
+    return {"app": "resume-analyzer", "version": "1.0.0"}
