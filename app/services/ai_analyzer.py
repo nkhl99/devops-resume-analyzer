@@ -4,12 +4,11 @@ import json
 
 from openai import OpenAI
 
-client = OpenAI(
-    api_key=os.getenv("OPENAI_API_KEY"), base_url="https://openrouter.ai/api/v1"
-)
-
 
 def analyze_resume_with_ai(text: str):
+    client = OpenAI(
+        api_key=os.getenv("OPENAI_API_KEY"), base_url="https://openrouter.ai/api/v1"
+    )
 
     prompt = f"""
 You are a world-class Senior Recruiter, ATS Specialist, Hiring Manager,

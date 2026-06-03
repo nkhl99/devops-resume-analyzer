@@ -3,7 +3,6 @@ import os
 from app.workers.celery_app import celery
 
 from app.services.parser import extract_text_from_pdf
-from app.services.analyzer import analyze_resume
 
 from app.services.storage import download_file
 from app.services.ai_analyzer import analyze_resume_with_ai
