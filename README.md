@@ -562,7 +562,7 @@ Local cluster:
 minikube start
 ```
 
-Goal: 
+Goal:
 
 Deploy the complete application stack into Kubernetes while continuing to use free local infrastructure.
 
