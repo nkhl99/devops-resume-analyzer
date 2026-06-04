@@ -34,49 +34,97 @@ This enables developers to learn and demonstrate modern cloud and DevOps concept
 # 🏗️ Architecture Overview
 
 ```text
-┌──────────────┐
-│ React UI     │
-└──────┬───────┘
-       │ Upload Resume
-       ▼
-┌──────────────┐
-│ FastAPI API  │
-└──────┬───────┘
-       │
-       │ Store PDF
-       ▼
-┌──────────────┐
-│ Floci S3     │
-│ Emulator     │
-└──────────────┘
-
-       │
-       │ Create Task
-       ▼
-┌──────────────┐
-│ Redis Queue  │
-└──────┬───────┘
-       │
-       ▼
-┌──────────────┐
-│ Celery       │
-│ Worker       │
-└──────┬───────┘
-       │
-       │ Extract PDF Text
-       │ Build Prompt
-       │ Call AI
-       ▼
-┌──────────────┐
-│ OpenRouter   │
-│ LLM API      │
-└──────────────┘
-
-       │
-       ▼
-┌──────────────┐
-│ ATS Analysis │
-└──────────────┘
+┌─────────────────────┐
+│        USER         │
+└──────────┬──────────┘
+           │ Upload PDF
+           ▼
+┌─────────────────────┐
+│   React Frontend    │
+│    React + Vite     │
+└──────────┬──────────┘
+           │ POST /upload-resume
+           ▼
+┌─────────────────────┐
+│   FastAPI Backend   │
+└──────────┬──────────┘
+           │
+           │ Upload PDF
+           ▼
+┌─────────────────────┐
+│      Floci S3       │
+│ Resume Storage      │
+└──────────┬──────────┘
+           ▲
+           │ Store file path/key
+           │
+┌──────────┴──────────┐
+│   FastAPI Backend   │
+└──────────┬──────────┘
+           │
+           │ Create Celery Task
+           │
+           │ {
+           │   task_id,
+           │   s3_key
+           │ }
+           ▼
+┌─────────────────────┐
+│        Redis        │
+│   Message Queue     │
+└──────────┬──────────┘
+           │
+           │ Task Available
+           ▼
+┌─────────────────────┐
+│    Celery Worker    │
+└──────────┬──────────┘
+           │
+           │ Download PDF
+           ▼
+┌─────────────────────┐
+│      Floci S3       │
+│ Resume Storage      │
+└──────────┬──────────┘
+           │
+           │ Resume Content
+           ▼
+┌─────────────────────┐
+│   PDF Extraction    │
+│   & Prompt Builder  │
+└──────────┬──────────┘
+           │
+           │ AI Request
+           ▼
+┌─────────────────────┐
+│    OpenRouter AI    │
+│   Free LLM Model    │
+└──────────┬──────────┘
+           │
+           │ ATS Analysis
+           ▼
+┌─────────────────────┐
+│        Redis        │
+│ Task Result Store   │
+└──────────┬──────────┘
+           ▲
+           │ GET /analysis/{task_id}
+           │
+┌──────────┴──────────┐
+│   FastAPI Backend   │
+└──────────┬──────────┘
+           ▲
+           │ Poll Every Few Seconds
+           │
+┌──────────┴──────────┐
+│   React Frontend    │
+└──────────┬──────────┘
+           │
+           ▼
+┌─────────────────────┐
+│ ATS Score & Report  │
+│ Displayed to User   │
+└─────────────────────┘
 ```
 
 ---
@@ -226,6 +274,10 @@ The user receives:
 * Recommendations
 
 ---
+
+## 8. To Brief
+
+When a user uploads a resume, FastAPI first stores the PDF in an S3-compatible storage called Floci. Instead of sending the entire PDF through Redis, FastAPI creates a Celery task and only passes metadata such as the file name or storage location. Redis acts as the message broker and stores these tasks in a queue. Celery workers continuously monitor the queue and pick up tasks independently. The worker downloads the resume from storage, extracts the text, sends it to OpenRouter for AI analysis, and stores the result against the task ID. The frontend receives the task ID immediately and periodically polls the backend for completion. This asynchronous architecture ensures that multiple users can upload resumes simultaneously without waiting for each other's processing to complete, and additional Celery workers can be added later to scale the system horizontally.
 
 # 🚀 Why Celery and Redis?
 
@@ -536,6 +588,13 @@ This project demonstrates hands-on experience with:
 * Cloud Cost Optimization
 
 ---
+
+# References
+- https://docs.celeryq.dev/en/main/getting-started/introduction.html
+- https://floci.io/aws/
+- https://redis.io/glossary/redis-queue/
+- https://docs.docker.com/compose/
+- https://minikube.sigs.k8s.io/docs/
 
 # 📜 License
 
