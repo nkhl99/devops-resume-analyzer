@@ -1,0 +1,33 @@
+apiVersion: apps/v1
+kind: Deployment
+
+metadata:
+  name: resume-api
+  namespace: resume-analyzer
+
+spec:
+  replicas: 1
+
+  selector:
+    matchLabels:
+      app: resume-api
+
+  template:
+    metadata:
+      labels:
+        app: resume-api
+
+    spec:
+      containers:
+      - name: resume-api
+
+        image: resume-api:latest
+
+        imagePullPolicy: Never
+
+        ports:
+        - containerPort: 8000
+
+        env:
+        - name: REDIS_URL
+          value: redis://redis:6379/0
